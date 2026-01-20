@@ -77,6 +77,19 @@ struct Call_Error {
   double spike_count;
 };
 
+
+struct CallEvent {
+  long timestamp;       // Unix timestamp of event
+  int message_type;     // MessageType enum value
+  unsigned long opcode; // Raw TSBK opcode
+  long source;          // Source radio ID
+  double freq;          // Frequency
+  bool encrypted;       // Encryption flag at time of event
+  bool emergency;       // Emergency flag at time of event
+  int priority;         // Priority at time of event
+  int tdma_slot;        // TDMA slot
+};
+
 enum Call_Data_Status { INITIAL,
                         SUCCESS,
                         RETRY,
@@ -133,12 +146,15 @@ struct Call_Data_t {
   std::string audio_type;
 
   int tdma_slot;
+  int message_type;
+  unsigned long opcode;
   double length;
   bool phase2_tdma;
 
   std::vector<Call_Source> transmission_source_list;
   std::vector<Call_Error> transmission_error_list;
   std::vector<Transmission> transmission_list;
+  std::vector<CallEvent> call_events;
 
   Call_Data_Status status;
   time_t process_call_time;

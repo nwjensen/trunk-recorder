@@ -89,10 +89,13 @@ public:
   std::string get_talkgroup_tag();
   std::string get_system_type();
   double get_final_length();
+  MessageType get_message_type();
+  unsigned long get_opcode();
   long get_current_source_id();
   bool get_conversation_mode();
   System *get_system();
   std::vector<Transmission> get_transmissions();
+  std::vector<CallEvent> get_call_events();
 
 protected:
   State state;
@@ -105,6 +108,7 @@ protected:
   double signal;
   int freq_error;
   std::vector<Transmission> transmission_list;
+  std::vector<CallEvent> call_events;
   System *sys;
   std::string short_name;
   long curr_src_id;
@@ -132,6 +136,8 @@ protected:
   char path[255];
   bool phase2_tdma;
   int tdma_slot;
+  MessageType message_type;
+  unsigned long opcode;
   double final_length;
 
   Config config;
@@ -139,6 +145,7 @@ protected:
   Recorder *debug_recorder;
   Recorder *sigmf_recorder;
   bool add_source(long src);
+  void add_call_event(TrunkMessage message);
   std::string talkgroup_display;
   std::string talkgroup_tag;
   void update_talkgroup_display();

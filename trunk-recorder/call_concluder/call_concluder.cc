@@ -75,6 +75,8 @@ int create_call_json(Call_Data_t& call_info) {
           {"mode", int(call_info.mode)},
           {"duplex", int(call_info.duplex)},
           {"encrypted",int(call_info.encrypted)},
+          {"message_type", call_info.message_type},
+          {"opcode", (long long)call_info.opcode},
           {"call_length", int(std::round(call_info.length))},
           {"talkgroup", call_info.talkgroup},
           {"talkgroup_tag", call_info.talkgroup_alpha_tag},
@@ -111,6 +113,21 @@ int create_call_json(Call_Data_t& call_info) {
         {"signal_system", call_info.transmission_source_list[i].signal_system},
         {"tag", call_info.transmission_source_list[i].tag}};
   }
+  
+  // Add call events timeline
+  for (std::size_t i = 0; i < call_info.call_events.size(); i++) {
+    json_data["call_events"] += {
+        {"timestamp", call_info.call_events[i].timestamp},
+        {"message_type", call_info.call_events[i].message_type},
+        {"opcode", (long long)call_info.call_events[i].opcode},
+        {"source", call_info.call_events[i].source},
+        {"freq", int(call_info.call_events[i].freq)},
+        {"encrypted", int(call_info.call_events[i].encrypted)},
+        {"emergency", int(call_info.call_events[i].emergency)},
+        {"priority", call_info.call_events[i].priority},
+        {"tdma_slot", call_info.call_events[i].tdma_slot}};
+  }
+
   // Add created JSON to call_info
   call_info.call_json = json_data;
 
@@ -347,8 +364,11 @@ Call_Data_t Call_Concluder::create_call_data(Call *call, System *sys, Config con
   call_info.mode = call->get_mode();
   call_info.duplex = call->get_duplex();
   call_info.tdma_slot = call->get_tdma_slot();
+  call_info.message_type = call->get_message_type();
+  call_info.opcode = call->get_opcode();
   call_info.phase2_tdma = call->get_phase2_tdma();
   call_info.transmission_list = call->get_transmissions();
+  call_info.call_events = call->get_call_events();
   call_info.sys_num = sys->get_sys_num();
   call_info.short_name = sys->get_short_name();
   call_info.upload_script = sys->get_upload_script();

@@ -56,6 +56,8 @@ Call_impl::Call_impl(long t, double f, System *s, Config c) {
   is_analog = false;
   was_update = false;
   priority = 0;
+  message_type = UNKNOWN;
+  opcode = 0;
   set_freq(f);
   this->update_talkgroup_display();
 }
@@ -88,6 +90,8 @@ Call_impl::Call_impl(TrunkMessage message, System *s, Config c) {
   mode = message.mode;
   is_analog = false;
   priority = message.priority;
+  message_type = message.message_type;
+  opcode = message.opcode;
   if (message.message_type == GRANT) {
     was_update = false;
   } else {
@@ -96,6 +100,7 @@ Call_impl::Call_impl(TrunkMessage message, System *s, Config c) {
   set_freq(message.freq);
   add_source(message.source);
   this->update_talkgroup_display();
+  add_call_event(message);
 }
 /*
 Call_impl::~Call_impl() {
@@ -318,6 +323,14 @@ int Call_impl::get_priority() {
   return priority;
 }
 
+MessageType Call_impl::get_message_type() {
+  return message_type;
+}
+
+unsigned long Call_impl::get_opcode() {
+  return opcode;
+}
+
 bool Call_impl::get_mode() {
   return mode;
 }
@@ -394,6 +407,8 @@ bool Call_impl::add_source(long src) {
 
 bool Call_impl::update(TrunkMessage message) {
   last_update = time(NULL);
+  // Track call event
+  add_call_event(message);
   if ((message.freq != this->curr_freq) || (message.talkgroup != this->talkgroup)) {
     std::string loghdr = log_header( sys->get_short_name(), this->get_call_num(), this->get_talkgroup_display(), this->get_freq());
     BOOST_LOG_TRIVIAL(error) << loghdr << "C\033[0m\tCall_impl Update, message mismatch - \ttMsg Tg: " << message.talkgroup << "\tMsg Freq: " << message.freq;
@@ -519,6 +534,25 @@ boost::property_tree::ptree Call_impl::get_stats() {
   }
 
   return call_node;
+}
+
+
+void Call_impl::add_call_event(TrunkMessage message) {
+  CallEvent event;
+  event.timestamp = time(NULL);
+  event.message_type = message.message_type;
+  event.opcode = message.opcode;
+  event.source = message.source;
+  event.freq = message.freq;
+  event.encrypted = message.encrypted;
+  event.emergency = message.emergency;
+  event.priority = message.priority;
+  event.tdma_slot = message.tdma_slot;
+  call_events.push_back(event);
+}
+
+std::vector<CallEvent> Call_impl::get_call_events() {
+  return call_events;
 }
 
 long Call_impl::call_counter = 0;
